@@ -513,3 +513,353 @@
     align-items: center;   
     justify-content: space-between;
 }
+
+
+/* ORDER ACTIONS */
+
+.order-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.order-action-btn {
+    height: 32px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.order-action-btn:hover:not(:disabled) {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: var(--table-hover);
+}
+
+.order-action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.history-btn {
+    color: var(--text-secondary);
+}
+
+/* STATUS MODAL */
+
+.status-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.status-modal {
+    width: 100%;
+    max-width: 490px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    background: var(--card-bg);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.status-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 21px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.status-modal-header h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.status-modal-header p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.status-modal-close {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.status-modal-close:hover {
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+.status-modal-error {
+    margin: 15px 20px 0;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+    font-size: 12px;
+}
+
+/* UPDATE FORM */
+
+.status-update-form {
+    padding: 21px;
+}
+
+.current-status-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--table-hover);
+}
+
+.current-status-box > span {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 19px;
+}
+
+.status-form-group label {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-form-group select,
+.status-form-group textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.status-form-group select:focus,
+.status-form-group textarea:focus {
+    border-color: var(--accent-color);
+}
+
+.status-form-group textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.status-form-group small {
+    color: var(--text-muted);
+    font-size: 10px;
+    text-align: right;
+}
+
+/* MODAL BUTTONS */
+
+.status-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 21px;
+    border-top: 1px solid var(--border-color);
+}
+
+.status-cancel-btn,
+.status-save-btn {
+    min-height: 38px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status-cancel-btn {
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+}
+
+.status-save-btn {
+    border: 1px solid var(--accent-color);
+    background: var(--accent-color);
+    color: #fff;
+}
+
+.status-save-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.status-save-btn:disabled,
+.status-cancel-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.status-btn-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: orders-rotate 0.7s linear infinite;
+}
+
+/* STATUS HISTORY TIMELINE */
+
+.status-history-content {
+    padding-top: 15px;
+}
+
+.status-history-loading,
+.status-history-empty {
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.status-history-empty strong {
+    color: var(--text-primary);
+}
+
+.status-timeline {
+    padding: 5px 21px 20px;
+}
+
+.status-timeline-item {
+    position: relative;
+    display: flex;
+    gap: 13px;
+    padding-bottom: 23px;
+}
+
+.status-timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: 14px;
+    width: 1px;
+    background: var(--border-color);
+}
+
+.status-timeline-icon {
+    position: relative;
+    z-index: 1;
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--table-hover);
+    color: var(--accent-color);
+}
+
+.status-timeline-details {
+    min-width: 0;
+    flex: 1;
+}
+
+.status-timeline-details > strong {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.timeline-arrow {
+    color: var(--text-muted);
+}
+
+.status-timeline-details > p {
+    margin: 8px 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.status-timeline-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+@media (max-width: 480px) {
+    .status-modal-overlay {
+        padding: 10px;
+    }
+
+    .status-modal-header,
+    .status-update-form {
+        padding: 16px;
+    }
+
+    .status-modal-footer {
+        padding: 13px 16px;
+    }
+
+    .order-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

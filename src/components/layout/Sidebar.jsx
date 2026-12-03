@@ -9,22 +9,66 @@ import {
     CreditCard,
     Settings,
     Waves,
-    LogOut
+    LogOut,
+    FileBarChart,
+    UserCog,
+    FileText
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
 
 const menuItems = [
     { name: "Dashboard", path: "/", icon: LayoutDashboard },
-    { name: "Customers", path: "/customers", icon: Users },
-    { name: "Services", path: "/services", icon: Shirt },
-    { name: "Orders", path: "/orders", icon: ClipboardList },
-    { name: "Payments", path: "/payments", icon: CreditCard },
-    { name: "Settings", path: "/settings", icon: Settings }
+
+    {
+        name: "Customers",
+        path: "/Customers",
+        icon: Users,
+        roles: ["ADMIN", "MANAGER"]
+    },
+    {
+        name: "Services",
+        path: "/services",
+        icon: Shirt,
+        roles: ["ADMIN", "MANAGER"]
+    },
+    {
+        name: "Orders",
+        path: "/orders",
+        icon: ClipboardList
+    },
+    {
+        name: "Payments",
+        path: "/payments",
+        icon: CreditCard,
+        roles: ["ADMIN", "MANAGER", "CASHIER"]
+    },
+    {
+        name: "Reports",
+        path: "/reports",
+        icon: FileText,
+        roles: ["ADMIN", "MANAGER"]
+    },
+    {
+        name: "User Management",
+        path: "/users",
+        icon: UserCog,
+        roles: ["ADMIN"]
+    },
+    {
+        name: "Settings",
+        path: "/settings",
+        icon: Settings,
+        roles: ["ADMIN"]
+    }
 ];
 
 export default function Sidebar() {
     const { user, logout } = useAuth();
+    const visibleMenuItems = menuItems.filter(
+        (item) => !item.roles || item.roles.includes(user?.role)
+    );
+    
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -75,7 +119,7 @@ export default function Sidebar() {
             <p className="menu-label">MAIN MENU</p>
 
             <nav className="sidebar-menu">
-                {menuItems.map((item) => {
+                {visibleMenuItems.map((item) => {
                     const Icon = item.icon;
 
                     return (

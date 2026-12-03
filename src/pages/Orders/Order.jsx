@@ -10,7 +10,12 @@ import {
     UserRound,
     IndianRupee,
     AlertCircle,
-    Plus
+    Plus,
+    History,
+    ArrowRight,
+    X,
+    CheckCircle2,
+    Clock
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
@@ -62,6 +67,36 @@ const getStatusLabel = (status) => {
     return labels[status] || status;
 };
 
+const statusTransitions = {
+    RECEIVED: ["PROCESSING", "CANCELLED"],
+    PROCESSING: ["READY", "CANCELLED"],
+    READY: ["DELIVERED", "CANCELLED"],
+    DELIVERED: [],
+    CANCELLED: []
+};
+const defaultStatusRemarks  = {
+    PROCESSING: "Order processing started.",
+    READY: "Order is ready for delivery.",
+    DELIVERED: "Order successfully delivered to customer.",
+    CANCELLED: "Order cancelled."
+};
+
+const formatDateTime = (value) => {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+};
+
 export default function Orders() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -70,7 +105,14 @@ export default function Orders() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [status, setStatus] = useState("ALL");
+    const [statusModal, setStatusModal] = useState(null);
+    const [selectedStatus, setSelectedStatus] = useState("");
+    const [statusRemarks, setStatusRemarks] = useState("");
+    const [statusSaving, setStatusSaving] = useState(false);
+    const [statusError, setStatusError] = useState("");
 
+    const [historyData, setHistoryData] = useState([]);
+    const [historyLoading, setHistoryLoading] = useState(false);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -151,14 +193,104 @@ export default function Orders() {
         status
     ]);
 
-    const handleStatusChange = (value) => {
-        setStatus(value);
-
-        setPagination((prev) => ({
-            ...prev,
-            page: 1
-        }));
+    const handleNewStatusChange = (value) => {
+        setSelectedStatus(value);
+        setStatusRemarks(defaultStatusRemarks[value] || "");
+        setStatusError("");
     };
+    // OPEN STATUS UPDATE MODAL
+const openStatusModal = (order) => {
+    const nextStatuses = statusTransitions[order.order_status] || [];
+    const defaultStatus = nextStatuses[0] || "";
+
+   setStatusModal({ type: "update", order });
+    setSelectedStatus(defaultStatus);
+    setStatusRemarks(defaultStatusRemarks[defaultStatus] || "");
+    setStatusError("");
+};
+
+// UPDATE ORDER STATUS
+const handleUpdateStatus = async (e) => {
+    e.preventDefault();
+
+    if (!statusModal?.order || !selectedStatus) {
+        setStatusError("Please select a status.");
+        return;
+    }
+
+    const order = statusModal.order;
+
+    setStatusSaving(true);
+    setStatusError("");
+
+    try {
+        const response = await api.patch(
+            `/orders/${order.id}/status`,
+            {
+                status: selectedStatus,
+                remarks: statusRemarks.trim()
+            }
+        );
+
+        if (!response.data?.success) {
+            throw new Error(
+                response.data?.message || "Unable to update status."
+            );
+        }
+
+        // Update current table without reloading the page
+        setOrders((prev) =>
+            prev.map((item) =>
+                item.id === order.id
+                    ? { ...item, order_status: selectedStatus }
+                    : item
+            )
+        );
+
+        setStatusModal(null);
+        setSelectedStatus("");
+        setStatusRemarks("");
+
+    } catch (err) {
+        setStatusError(
+            err.response?.data?.message ||
+            err.message ||
+            "Unable to update order status."
+        );
+    } finally {
+        setStatusSaving(false);
+    }
+};
+
+// OPEN STATUS HISTORY
+const openStatusHistory = async (order) => {
+    setStatusModal({ type: "history", order });
+    setHistoryData([]);
+    setHistoryLoading(true);
+    setStatusError("");
+
+    try {
+        const response = await api.get(
+            `/orders/${order.id}/status-history`
+        );
+
+        console.log("History API:", response.data);
+
+        if (response.data.success && Array.isArray(response.data.data)) {
+            setHistoryData(response.data.data);
+        } else {
+            setHistoryData([]);
+        }
+    } catch (error) {
+        console.error("History Error:", error);
+        setStatusError(
+            error.response?.data?.message || "Unable to load status history."
+        );
+    } finally {
+        setHistoryLoading(false);
+    }
+
+};
 
     const handlePageChange = (newPage) => {
         if (
@@ -264,9 +396,10 @@ export default function Orders() {
                     <select
                         id="order-status"
                         value={status}
-                        onChange={(e) =>
-                            handleStatusChange(e.target.value)
-                        }
+                        onChange={(e) => {
+                            setStatus(e.target.value);
+                            setPagination((prev) => ({ ...prev, page: 1 }));
+                        }}
                     >
                         {statusOptions.map((item) => (
                             <option key={item} value={item}>
@@ -327,6 +460,7 @@ export default function Orders() {
                                 <th>Paid</th>
                                 <th>Balance</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -334,7 +468,7 @@ export default function Orders() {
 
                             {loading ? (
                                 <tr>
-                                    <td colSpan="8">
+                                    <td colSpan="9">
                                         <div className="orders-loading">
                                             <span className="orders-spinner"></span>
                                             Loading orders...
@@ -343,7 +477,7 @@ export default function Orders() {
                                 </tr>
                             ) : error ? (
                                 <tr>
-                                    <td colSpan="8">
+                                    <td colSpan="9">
                                         <div className="orders-empty">
                                             Unable to load orders.
                                         </div>
@@ -351,7 +485,7 @@ export default function Orders() {
                                 </tr>
                             ) : orders.length === 0 ? (
                                 <tr>
-                                    <td colSpan="8">
+                                    <td colSpan="9">
                                         <div className="orders-empty">
                                             <ClipboardList size={35} />
                                             <strong>No orders found</strong>
@@ -434,6 +568,34 @@ export default function Orders() {
                                                 {getStatusLabel(order.order_status)}
                                             </span>
                                         </td>
+                                        <td>
+                                            <div className="order-actions">
+
+                                                <button
+                                                    type="button"
+                                                    className="order-action-btn update-status-btn"
+                                                    onClick={() => openStatusModal(order)}
+                                                    disabled={
+                                                        !statusTransitions[order.order_status]?.length
+                                                    }
+                                                    title="Update order status"
+                                                >
+                                                    <ArrowRight size={14} />
+                                                    Update
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className="order-action-btn history-btn"
+                                                    onClick={() => openStatusHistory(order)}
+                                                    title="View status history"
+                                                >
+                                                    <History size={14} />
+                                                    History
+                                                </button>
+
+                                            </div>
+                                        </td>
 
                                     </tr>
                                 ))
@@ -492,7 +654,213 @@ export default function Orders() {
                 </div>
 
             </div>
+            {/* STATUS MANAGEMENT MODAL */}
+            {statusModal && (
+                <div
+                    className="status-modal-overlay"
+                    onMouseDown={(e) => {
+                        if (e.target === e.currentTarget && !statusSaving) {
+                            setStatusModal(null);
+                            setStatusError("");
+                        }
+                    }}
+                >
+                    <div className="status-modal">
 
+                        <div className="status-modal-header">
+                            <div>
+                                <h2>
+                                    {statusModal.type === "update"
+                                        ? "Update Order Status"
+                                        : "Status History"}
+                                </h2>
+
+                               <p>{statusModal.order?.invoice_no || "N/A"}</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="status-modal-close"
+                                onClick={() => {
+                                    setStatusModal(null);
+                                    setStatusError("");
+                                }}
+                                disabled={statusSaving}
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        {statusError && (
+                            <div className="status-modal-error">
+                                <span>{statusError}</span>
+                            </div>
+                        )}
+
+                        {statusModal.type === "update" ? (
+                            <form
+                                className="status-update-form"
+                                onSubmit={handleUpdateStatus}
+                            >
+                                <div className="current-status-box">
+                                    <span>Current Status</span>
+
+                                    <strong
+                                        className={`order-status status-${statusModal.order.order_status.toLowerCase()}`}
+                                    >
+                                        {getStatusLabel(
+                                            statusModal.order.order_status
+                                        )}
+                                    </strong>
+                                </div>
+
+                                <div className="status-form-group">
+                                    <label htmlFor="new-order-status">
+                                        Select New Status
+                                    </label>
+
+                                    <select
+                                        value={selectedStatus}
+                                        onChange={(e) => handleNewStatusChange(e.target.value)}
+                                        required
+                                    >
+                                        <option value="">Select Status</option>
+
+                                        {(statusTransitions[statusModal.order.order_status] || []).map((status) => (
+                                            <option key={status} value={status}>
+                                                {getStatusLabel(status)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="status-form-group">
+                                    <label htmlFor="status-remarks">
+                                        Remarks (Optional)
+                                    </label>
+
+                                    <textarea
+                                        value={statusRemarks}
+                                        onChange={(e) => setStatusRemarks(e.target.value)}
+                                        placeholder="Enter remarks..."
+                                        rows={3}
+                                    />
+
+                                    <small>
+                                        {statusRemarks.length}/255 characters
+                                    </small>
+                                </div>
+
+                                <div className="status-modal-footer">
+                                    <button
+                                        type="button"
+                                        className="status-cancel-btn"
+                                        onClick={() => setStatusModal(null)}
+                                        disabled={statusSaving}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        className="status-save-btn"
+                                        disabled={statusSaving || !selectedStatus}
+                                    >
+                                        {statusSaving ? (
+                                            <>
+                                                <span className="status-btn-spinner" />
+                                                Updating...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <CheckCircle2 size={16} />
+                                                Update Status
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="status-history-content">
+
+                                {historyLoading ? (
+                                    <div className="status-history-loading">
+                                        <span className="orders-spinner" />
+                                        Loading status history...
+                                    </div>
+                                ) : historyData.length === 0 ? (
+                                    <div className="status-history-empty">
+                                        <History size={35} />
+                                        <strong>No status history found</strong>
+                                    </div>
+                                ) : (
+                                    <div className="status-timeline">
+                                        {historyData.map((item) => (
+                                            <div
+                                                className="status-timeline-item"
+                                                key={item.id}
+                                            >
+                                                <div className="status-timeline-icon">
+                                                    <Clock size={15} />
+                                                </div>
+
+                                                <div className="status-timeline-details">
+
+                                                    <strong>
+                                                        {item.old_status
+                                                            ? getStatusLabel(item.old_status)
+                                                            : "Order Created"}
+
+                                                        {item.old_status && (
+                                                            <>
+                                                                <ArrowRight
+                                                                    size={14}
+                                                                    className="timeline-arrow"
+                                                                />
+                                                            </>
+                                                        )}
+
+                                                        <span
+                                                            className={`order-status status-${item.new_status?.toLowerCase()}`}
+                                                        >
+                                                            {getStatusLabel(item.new_status)}
+                                                        </span>
+                                                    </strong>
+
+                                                    <p>{item.remarks || "No remarks added"}</p>
+
+                                                    <div className="status-timeline-meta">
+                                                        <span>
+                                                            {item.changed_by_name || "Unknown user"}
+                                                        </span>
+
+                                                        <span>
+                                                            {formatDateTime(item.changed_at)}
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <div className="status-modal-footer">
+                                    <button
+                                        type="button"
+                                        className="status-cancel-btn"
+                                        onClick={() => setStatusModal(null)}
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

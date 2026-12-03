@@ -5,6 +5,8 @@ import {
     ArrowLeft,
     Plus,
     Trash2,
+    UserPlus,
+    X,
     UserRound,
     Shirt,
     Receipt,
@@ -66,6 +68,18 @@ export default function CreateOrder() {
     const [success, setSuccess] = useState(null);
 
     const [customerId, setCustomerId] = useState("");
+
+    const [showCustomerModal, setShowCustomerModal] = useState(false);
+    const [customerSaving, setCustomerSaving] = useState(false);
+    const [customerError, setCustomerError] = useState("");
+
+    const [customerForm, setCustomerForm] = useState({
+        name: "",
+        mobile: "",
+        email: "",
+        address: "",
+        notes: ""
+    });
     const [expectedDelivery, setExpectedDelivery] = useState(addDays(2));
     const [notes, setNotes] = useState("");
 
@@ -129,6 +143,85 @@ export default function CreateOrder() {
     const selectedCustomer = customers.find(
         (customer) => String(customer.id) === String(customerId)
     );
+
+    const handleCustomerInput = (e) => {
+        const { name, value } = e.target;
+
+        setCustomerForm((current) => ({
+            ...current,
+            [name]: value
+        }));
+    };
+
+    const handleAddCustomer = async (e) => {
+        e.preventDefault();
+        setCustomerError("");
+
+        const name = customerForm.name.trim();
+        const mobile = customerForm.mobile.trim();
+
+        if (!name) {
+            setCustomerError("Please enter customer name.");
+            return;
+        }
+
+        if (!mobile) {
+            setCustomerError("Please enter mobile number.");
+            return;
+        }
+
+        try {
+            setCustomerSaving(true);
+
+            const response = await api.post("/customers", {
+                name,
+                mobile,
+                email: customerForm.email.trim() || null,
+                address: customerForm.address.trim() || null,
+                notes: customerForm.notes.trim() || null
+            });
+
+            if (!response.data?.success || !response.data?.data) {
+                throw new Error(
+                    response.data?.message || "Unable to create customer."
+                );
+            }
+
+            const newCustomer = response.data.data;
+
+            // Update customer dropdown
+            setCustomers((current) => [
+                newCustomer,
+                ...current.filter(
+                    (customer) => customer.id !== newCustomer.id
+                )
+            ]);
+
+            // Automatically select newly created customer
+            setCustomerId(String(newCustomer.id));
+
+            // Reset and close modal
+            setCustomerForm({
+                name: "",
+                mobile: "",
+                email: "",
+                address: "",
+                notes: ""
+            });
+
+            setShowCustomerModal(false);
+            setCustomerError("");
+
+        } catch (err) {
+            setCustomerError(
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to save customer."
+            );
+        } finally {
+            setCustomerSaving(false);
+        }
+    };
 
     // Calculate line totals for preview only
     const subtotal = useMemo(() => {
@@ -483,26 +576,37 @@ export default function CreateOrder() {
                                 Select Customer <span>*</span>
                             </label>
 
-                            <select
-                                value={customerId}
-                                onChange={(e) => setCustomerId(e.target.value)}
-                                required
-                            >
-                                <option value="">Choose customer</option>
+                            <div className="customer-select-row">
+                                <select
+                                    value={customerId}
+                                    onChange={(e) => setCustomerId(e.target.value)}
+                                    required
+                                >
+                                    <option value="">Choose customer</option>
 
-                                {customers.map((customer) => (
-                                    <option
-                                        key={customer.id}
-                                        value={customer.id}
-                                    >
-                                        {customer.name} - {customer.mobile}
-                                    </option>
-                                ))}
-                            </select>
+                                    {customers.map((customer) => (
+                                        <option key={customer.id} value={customer.id}>
+                                            {customer.name} - {customer.mobile}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <button
+                                    type="button"
+                                    className="add-customer-btn"
+                                    onClick={() => {
+                                        setCustomerError("");
+                                        setShowCustomerModal(true);
+                                    }}
+                                >
+                                    <UserPlus size={17} />
+                                    Add Customer
+                                </button>
+                            </div>
 
                             {customers.length === 0 && (
                                 <small className="field-hint">
-                                    No customers found. Add a customer first.
+                                    No customers found. Add a new customer.
                                 </small>
                             )}
                         </div>
@@ -1026,6 +1130,153 @@ export default function CreateOrder() {
                 </div>
 
             </form>
+            {/* ADD CUSTOMER MODAL */}
+            {showCustomerModal && (
+                <div className="customer-modal-overlay">
+                    <div className="customer-modal">
+
+                        <div className="customer-modal-header">
+                            <div>
+                                <h2>Add New Customer</h2>
+                                <p>Enter customer details to continue.</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="customer-modal-close"
+                                onClick={() => {
+                                    setShowCustomerModal(false);
+                                    setCustomerError("");
+                                }}
+                                disabled={customerSaving}
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleAddCustomer}>
+
+                            <div className="customer-modal-body">
+
+                                <div className="create-field">
+                                    <label>
+                                        Customer Name <span>*</span>
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        placeholder="Enter customer name"
+                                        value={customerForm.name}
+                                        onChange={handleCustomerInput}
+                                        maxLength={150}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="create-field">
+                                    <label>
+                                        Mobile Number <span>*</span>
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        name="mobile"
+                                        placeholder="Enter mobile number"
+                                        value={customerForm.mobile}
+                                        onChange={handleCustomerInput}
+                                        maxLength={20}
+                                        required
+                                    />
+                                </div>
+
+                                <div className="create-field">
+                                    <label>Email Address</label>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        placeholder="Enter email address"
+                                        value={customerForm.email}
+                                        onChange={handleCustomerInput}
+                                        maxLength={150}
+                                    />
+                                </div>
+
+                                <div className="create-field">
+                                    <label>Address</label>
+
+                                    <textarea
+                                        name="address"
+                                        rows="2"
+                                        placeholder="Enter customer address"
+                                        value={customerForm.address}
+                                        onChange={handleCustomerInput}
+                                    />
+                                </div>
+
+                                <div className="create-field">
+                                    <label>Notes</label>
+
+                                    <textarea
+                                        name="notes"
+                                        rows="2"
+                                        placeholder="Additional customer notes"
+                                        value={customerForm.notes}
+                                        onChange={handleCustomerInput}
+                                    />
+                                </div>
+
+                                {customerError && (
+                                    <div className="create-order-error">
+                                        {customerError}
+                                    </div>
+                                )}
+
+                            </div>
+
+                            <div className="customer-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="create-order-secondary"
+                                    onClick={() => {
+                                        setShowCustomerModal(false);
+                                        setCustomerError("");
+                                    }}
+                                    disabled={customerSaving}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="create-order-primary"
+                                    disabled={customerSaving}
+                                >
+                                    {customerSaving ? (
+                                        <>
+                                            <LoaderCircle
+                                                size={17}
+                                                className="create-order-spin"
+                                            />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Save size={17} />
+                                            Save Customer
+                                        </>
+                                    )}
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            )}
 
         </div>
     );

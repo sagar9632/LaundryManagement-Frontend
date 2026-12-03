@@ -1,0 +1,212 @@
+
+.unauthorized-page {
+    min-height: calc(100vh - 70px);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background: var(--bg-primary);
+    box-sizing: border-box;
+}
+
+.unauthorized-card {
+    width: 100%;
+    max-width: 540px;
+    padding: 48px 42px 28px;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    box-shadow: 0 15px 45px var(--shadow-color);
+    box-sizing: border-box;
+    animation: unauthorizedFadeIn 0.45s ease;
+}
+
+.unauthorized-visual {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.unauthorized-circle {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.09);
+    border: 1px solid rgba(239, 68, 68, 0.18);
+}
+
+.unauthorized-lock {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: #ef4444;
+    border: 4px solid var(--card-bg);
+}
+
+.unauthorized-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 15px;
+    border-radius: 30px;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.09);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+.unauthorized-card h1 {
+    color: var(--text-primary);
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 13px;
+    letter-spacing: -0.8px;
+}
+
+.unauthorized-description {
+    max-width: 390px;
+    margin: 0 auto 22px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.unauthorized-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 26px;
+    text-align: left;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.unauthorized-info svg {
+    flex-shrink: 0;
+    color: #f59e0b;
+    margin-top: 1px;
+}
+
+.unauthorized-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.unauthorized-actions button {
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.unauthorized-back-btn {
+    color: #ffffff;
+    background: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+.unauthorized-back-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px var(--shadow-color);
+}
+
+.unauthorized-secondary-btn {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.unauthorized-secondary-btn:hover {
+    background: var(--bg-tertiary);
+    transform: translateY(-2px);
+}
+
+.unauthorized-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+@keyframes unauthorizedFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 576px) {
+    .unauthorized-page {
+        min-height: calc(100vh - 60px);
+        padding: 18px 12px;
+    }
+
+    .unauthorized-card {
+        padding: 35px 20px 22px;
+        border-radius: 18px;
+    }
+
+    .unauthorized-card h1 {
+        font-size: 26px;
+    }
+
+    .unauthorized-description {
+        font-size: 13px;
+    }
+
+    .unauthorized-actions {
+        flex-direction: column;
+    }
+
+    .unauthorized-actions button {
+        width: 100%;
+    }
+
+    .unauthorized-footer {
+        font-size: 8px;
+    }
+}
