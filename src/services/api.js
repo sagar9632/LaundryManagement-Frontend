@@ -9,18 +9,15 @@ const api = axios.create({
 });
 
 // Attach JWT token to every API request
-api.interceptors.request.use(
-    (config) => {
-        const token = sessionStorage.getItem("token");
+api.interceptors.request.use((config) => {
+    const token = sessionStorage.getItem("token");
 
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
 
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
+    return config;
+});
 
 // Handle expired or invalid sessions
 api.interceptors.response.use(
