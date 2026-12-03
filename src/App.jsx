@@ -1,0 +1,76 @@
+
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import Sidebar from "./components/layout/Sidebar";
+import Topbar from "./components/layout/Topbar";
+
+import Dashboard from "./pages/Dashboard/Dashboard";
+import Customers from "./pages/Customers/Customers";
+import Services from "./pages/Services/Services";
+import Login from "./pages/Login/Login";
+import Orders from "./pages/Orders/Order";
+import CreateOrder from "./pages/Orders/CreateOrder";
+import OrderDetails from "./pages/Orders/OrderDetails";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
+
+function Placeholder({ title }) {
+    return (
+        <div className="content-card">
+            <h2>{title}</h2>
+            <p className="muted">
+                This module will be developed next.
+            </p>
+        </div>
+    );
+}
+
+export default function App() {
+    const { isAuthenticated } = useAuth();
+
+    return (
+        <Routes>
+
+            {/* Public Login Route */}
+            <Route
+                path="/login"
+                element={
+                    isAuthenticated
+                        ? <Navigate to="/" replace />
+                        : <Login />
+                }
+            />
+
+            {/* Protected Dashboard Layout */}
+            <Route element={<ProtectedRoute />}>
+                <Route
+                    path="/*"
+                    element={
+                        <div className="app-layout">
+                            <Sidebar />
+
+                            <main className="main-content">
+                                <Topbar />
+
+                                <div className="page-content">
+                                    <Routes>
+                                        <Route path="/" element={<Dashboard />} />
+                                        <Route path="/customers" element={<Customers />} />
+                                        <Route path="/services" element={<Services />} />
+                                        <Route path="/orders" element={<Orders />} />
+                                        <Route path="/orders/create" element={<CreateOrder />} />
+                                        <Route path="/orders/:id" element={<OrderDetails />} />
+                                        <Route path="/payments" element={<Placeholder title="Payments" />} />
+                                        <Route path="/settings" element={<Placeholder title="Settings" />} />
+                                        <Route path="*" element={<Placeholder title="Page Not Found" />} />
+                                    </Routes>
+                                </div>
+                            </main>
+                        </div>
+                    }
+                />
+            </Route>
+
+        </Routes>
+    );
+}
