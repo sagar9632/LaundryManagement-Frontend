@@ -143,11 +143,11 @@ button, input {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: #f6f8fb;
-  border: 1px solid #edf0f5;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 9px;
   padding: 10px 13px;
-  color: #8a94a6;
+  color: var(--text-primary);
 }
 
 .search-box input {

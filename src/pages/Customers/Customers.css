@@ -52,8 +52,8 @@
   align-items: center;
   gap: 15px;
   width: 240px;
-  background: white;
-  border: 1px solid #edf0f5;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 22px;
@@ -65,7 +65,7 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #edf4ff;
+  background: rgba(22, 163, 106, 0.13);
   color: #2563eb;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .customer-table-card {
-  background: white;
+  background:  var(--card-bg);
   border: 1px solid #edf0f5;
   border-radius: 12px;
   overflow: hidden;
@@ -102,11 +102,11 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #e5eaf1;
-  background: #fafbfd;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
   border-radius: 8px;
   padding: 10px 12px;
-  color: #8a94a6;
+  color: var(--text-primary);
   width: 260px;
 }
 
@@ -213,7 +213,7 @@
 }
 
 .customer-empty h3 {
-  color: #172033;
+  color: var(--text-primary);
   font-size: 15px;
 }
 

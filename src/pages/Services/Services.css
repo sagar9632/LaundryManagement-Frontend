@@ -1,7 +1,7 @@
 .services-page {
   width: 100%;
   padding: 4px 0 24px;
-  color: #172033;
+  color: var(--text-primary);
 }
 
 /* Page Header */
@@ -18,7 +18,7 @@
   margin: 0 0 6px;
   font-size: 25px;
   font-weight: 700;
-  color: #172033;
+  color: var(--text-primary);
 }
 
 .services-page-header p {
@@ -90,8 +90,8 @@
   align-items: center;
   gap: 15px;
   padding: 19px;
-  background: #fff;
-  border: 1px solid #edf0f5;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
 }
@@ -106,17 +106,17 @@
 }
 
 .service-stat-icon.blue {
-  background: #eaf1ff;
+  background: rgba(22, 163, 106, 0.13);
   color: #2563eb;
 }
 
 .service-stat-icon.purple {
-  background: #f1eaff;
+  background: rgba(139, 92, 246, 0.13);
   color: #8254d7;
 }
 
 .service-stat-icon.green {
-  background: #e7f8ef;
+  background: rgba(22, 163, 106, 0.13);
   color: #16a36a;
 }
 
@@ -131,14 +131,14 @@
   margin: 0;
   font-size: 23px;
   font-weight: 700;
-  color: #172033;
+  color: var(--text-primary);
 }
 
 /* Main Content */
 
 .services-content-card {
-  background: #fff;
-  border: 1px solid #edf0f5;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
   overflow: hidden;
@@ -197,12 +197,12 @@
 .service-form-group input,
 .service-form-group textarea {
   width: 100%;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 10px 11px;
   outline: none;
-  background: #fff;
-  color: #273449;
+  background: var(--card-bg);
+  color: var(--text-primary);
   font-size: 13px;
   font-family: inherit;
 }
@@ -236,7 +236,7 @@
 
 .services-table th {
   padding: 14px 18px;
-  background: #f8fafc;
+  background: var(--card-bg);
   color: #778195;
   font-size: 11px;
   font-weight: 700;
@@ -251,9 +251,9 @@
   color: #455166;
 }
 
-.services-table tbody tr:hover {
+/* .services-table tbody tr:hover {
   background: #fbfcff;
-}
+} */
 
 .service-name-cell {
   display: flex;
@@ -267,14 +267,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eff5ff;
+  background: rgba(139, 92, 246, 0.13);
   color: #3473df;
   border-radius: 9px;
 }
 
 .service-name-cell strong {
   display: block;
-  color: #253047;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -292,15 +292,15 @@
 .service-category-badge {
   display: inline-block;
   padding: 5px 9px;
-  background: #f1f5f9;
-  color: #536176;
+  background: rgba(139, 92, 246, 0.13);
+  color: var(--text-primary);
   border-radius: 5px;
   font-size: 11px;
   font-weight: 600;
 }
 
 .service-rate {
-  color: #172033;
+  color: var(--text-primary);
   font-size: 13px;
 }
 
@@ -422,7 +422,7 @@
   max-width: 500px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  background: #fff;
+  background: var(--card-bg);
   border-radius: 13px;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
 }
@@ -438,7 +438,7 @@
 
 .service-modal-header h2 {
   margin: 0 0 6px;
-  color: #1e293b;
+  color: var(--text-primary);
   font-size: 18px;
 }
 
@@ -477,7 +477,7 @@
 }
 
 .service-form-group label {
-  color: #46536a;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -539,7 +539,7 @@
 .current-rates-section h3,
 .rate-history-heading h3 {
   margin: 0;
-  color: #273449;
+  color: var(--text-primary);
   font-size: 14px;
 }
 
@@ -552,9 +552,10 @@
 
 .current-rate-card {
   padding: 14px;
-  background: #f8fafc;
-  border: 1px solid #edf0f5;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 9px;
+  
 }
 
 .current-rate-card span {
@@ -587,7 +588,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
-  color: #273449;
+  color: var(--text-primary);
   font-size: 14px;
 }
 
